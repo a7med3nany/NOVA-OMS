@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="تسجيل أوردر جديد - NOVA OMS">
+    <title>تسجيل أوردر جديد - NOVA OMS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="page-header">
+        <div class="container-fluid">
+            <div class="header-content">
+                <button class="btn-back" onclick="navigateTo('index.html')">
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                <h1 class="page-title">تسجيل أوردر جديد</h1>
+                <div class="header-spacer"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="page-container">
+        <div class="container">
+
+            <div class="form-card animate-fade-in-up">
+
+                <form id="newOrderForm" novalidate>
+
+                    <!-- Customer Information Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-user"></i>
+                            بيانات العميل
+                        </h3>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="customerName" class="form-label">
+                                        <i class="fas fa-user-circle"></i>
+                                        اسم العميل
+                                    </label>
+                                    <input type="text" class="form-control" id="customerName" placeholder="أدخل اسم العميل بالكامل" required>
+                                    <div class="invalid-feedback">من فضلك أدخل اسم العميل</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="customerPhone" class="form-label">
+                                        <i class="fas fa-phone"></i>
+                                        رقم التليفون
+                                    </label>
+                                    <input type="tel" class="form-control" id="customerPhone" placeholder="01XXXXXXXXX" required>
+                                    <div class="invalid-feedback">من فضلك أدخل رقم تليفون صحيح</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="governorate" class="form-label">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        المحافظة
+                                    </label>
+                                    <select class="form-select" id="governorate" required>
+                                        <option value="" selected disabled>اختر المحافظة</option>
+                                    </select>
+                                    <div class="invalid-feedback">من فضلك اختر المحافظة</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="address" class="form-label">
+                                        <i class="fas fa-location-dot"></i>
+                                        العنوان بالتفصيل
+                                    </label>
+                                    <input type="text" class="form-control" id="address" placeholder="الشارع، المنطقة، معالم مميزة" required>
+                                    <div class="invalid-feedback">من فضلك أدخل العنوان</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Details Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-shopping-cart"></i>
+                            تفاصيل الأوردر
+                        </h3>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="product" class="form-label">
+                                        <i class="fas fa-box-open"></i>
+                                        المنتج
+                                    </label>
+                                    <input type="text" class="form-control" id="product" placeholder="اسم المنتج" required>
+                                    <div class="invalid-feedback">من فضلك أدخل اسم المنتج</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="quantity" class="form-label">
+                                        <i class="fas fa-hashtag"></i>
+                                        الكمية
+                                    </label>
+                                    <input type="number" class="form-control" id="quantity" placeholder="1" min="1" value="1" required>
+                                    <div class="invalid-feedback">من فضلك أدخل الكمية</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="price" class="form-label">
+                                        <i class="fas fa-money-bill-wave"></i>
+                                        السعر
+                                    </label>
+                                    <input type="number" class="form-control" id="price" placeholder="0.00" min="0" step="0.01" required>
+                                    <div class="invalid-feedback">من فضلك أدخل السعر</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping & Payment Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-truck-fast"></i>
+                            الشحن والدفع
+                        </h3>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="shippingCompany" class="form-label">
+                                        <i class="fas fa-truck"></i>
+                                        شركة الشحن
+                                    </label>
+                                    <select class="form-select" id="shippingCompany" required>
+                                        <option value="" selected disabled>اختر شركة الشحن</option>
+                                    </select>
+                                    <div class="invalid-feedback">من فضلك اختر شركة الشحن</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="paymentMethod" class="form-label">
+                                        <i class="fas fa-credit-card"></i>
+                                        طريقة الدفع
+                                    </label>
+                                    <select class="form-select" id="paymentMethod" required>
+                                        <option value="" selected disabled>اختر طريقة الدفع</option>
+                                    </select>
+                                    <div class="invalid-feedback">من فضلك اختر طريقة الدفع</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Information Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-info-circle"></i>
+                            معلومات إضافية
+                        </h3>
+
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="orderSource" class="form-label">
+                                        <i class="fas fa-globe"></i>
+                                        مصدر الأوردر
+                                    </label>
+                                    <select class="form-select" id="orderSource" required>
+                                        <option value="" selected disabled>اختر مصدر الأوردر</option>
+                                    </select>
+                                    <div class="invalid-feedback">من فضلك اختر مصدر الأوردر</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="notes" class="form-label">
+                                        <i class="fas fa-clipboard"></i>
+                                        ملاحظات
+                                    </label>
+                                    <textarea class="form-control" id="notes" rows="4" placeholder="أي ملاحظات أو تعليمات خاصة بالأوردر..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-lg btn-submit" id="submitBtn">
+                            <i class="fas fa-save"></i>
+                            <span>حفظ الأوردر</span>
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center p-5">
+                    <div class="success-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3 class="mt-4 mb-3">تم حفظ الأوردر بنجاح!</h3>
+                    <p class="text-muted">تم إضافة الأوردر للنظام بنجاح</p>
+                    <h4 id="generatedOrderId" style="color:#C9A84C;font-weight:bold;margin-top:15px;"></h4>
+                    <button type="button" class="btn btn-primary mt-3" onclick="closeModalAndReset()">
+                        تمام
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Config -->
+    <script src="config.js"></script>
+    <!-- Firebase -->
+    <script type="module" src="firebase.js"></script>
+    <!-- Main Script -->
+    <script src="script.js"></script>
+
+</body>
+</html>

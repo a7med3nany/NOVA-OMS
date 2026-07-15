@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="لوحة التحكم - NOVA OMS">
+    <title>لوحة التحكم - NOVA OMS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="page-header">
+        <div class="container-fluid">
+            <div class="header-content">
+                <button class="btn-back" onclick="navigateTo('index.html')">
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                <h1 class="page-title">لوحة التحكم</h1>
+                <div class="header-spacer"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+
+        <!-- Stats Cards -->
+        <div class="stats-grid animate-fade-in-up">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-shopping-bag"></i></div>
+                <div class="stat-value" id="totalOrders">0</div>
+                <div class="stat-label">إجمالي الأوردرات</div>
+                <div class="stat-change positive"><i class="fas fa-arrow-up"></i> كل الوقت</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-calendar-day"></i></div>
+                <div class="stat-value" id="todayOrders">0</div>
+                <div class="stat-label">أوردرات اليوم</div>
+                <div class="stat-change positive"><i class="fas fa-clock"></i> اليوم</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div>
+                <div class="stat-value" id="totalRevenue">0</div>
+                <div class="stat-label">إجمالي الإيرادات</div>
+                <div class="stat-change positive"><i class="fas fa-pound-sign"></i> جنيه</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
+                <div class="stat-value" id="cancelledOrders">0</div>
+                <div class="stat-label">الملغية</div>
+                <div class="stat-change negative"><i class="fas fa-exclamation"></i> تحتاج مراجعة</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-shipping-fast"></i></div>
+                <div class="stat-value" id="shippedOrders">0</div>
+                <div class="stat-label">تم الشحن</div>
+                <div class="stat-change positive"><i class="fas fa-check"></i> نشطة</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-value" id="deliveredOrders">0</div>
+                <div class="stat-label">تم التسليم</div>
+                <div class="stat-change positive"><i class="fas fa-trophy"></i> مكتملة</div>
+            </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="dashboard-table-container animate-fade-in-up">
+            <div class="table-header">
+                <div class="table-title">
+                    <i class="fas fa-list"></i>
+                    جميع الأوردرات
+                </div>
+                <div class="table-filters">
+                    <button class="filter-btn active" onclick="filterOrders('all')">الكل</button>
+                    <button class="filter-btn" onclick="filterOrders('جديد')">جديد</button>
+                    <button class="filter-btn" onclick="filterOrders('جارى المراجعة')">مراجعة</button>
+                    <button class="filter-btn" onclick="filterOrders('جارى التجهيز')">تجهيز</button>
+                    <button class="filter-btn" onclick="filterOrders('تم الشحن')">شحن</button>
+                    <button class="filter-btn" onclick="filterOrders('تم التسليم')">تسليم</button>
+                    <button class="filter-btn" onclick="filterOrders('ملغى')">ملغى</button>
+                    <button class="filter-btn" onclick="filterOrders('مرتجع')">مرتجع</button>
+                </div>
+            </div>
+
+            <div class="search-input-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchTable" placeholder="بحث في الأوردرات..." onkeyup="searchTable()">
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>رقم الأوردر</th>
+                            <th>التاريخ</th>
+                            <th>اسم العميل</th>
+                            <th>المنتج</th>
+                            <th>السعر</th>
+                            <th>الحالة</th>
+                            <th>الشحن</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <!-- Orders will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="no-results" id="noTableResults" style="display: none;">
+                <div class="no-results-icon">
+                    <i class="fas fa-inbox"></i>
+                </div>
+                <h3>لا توجد أوردرات</h3>
+                <p class="text-muted">لم يتم العثور على أوردرات مطابقة للبحث</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Config -->
+    <script src="config.js"></script>
+    <!-- Firebase -->
+    <script type="module" src="firebase.js"></script>
+    <!-- Main Script -->
+    <script src="script.js"></script>
+
+</body>
+</html>
