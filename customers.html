@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="قاعدة العملاء - NOVA OMS">
+    <title>قاعدة العملاء - NOVA OMS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="page-header">
+        <div class="container-fluid">
+            <div class="header-content">
+                <button class="btn-back" onclick="navigateTo('index.html')">
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                <h1 class="page-title">قاعدة العملاء</h1>
+                <div class="header-spacer"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+
+        <!-- Stats -->
+        <div class="stats-grid animate-fade-in-up">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-value" id="totalCustomers">0</div>
+                <div class="stat-label">إجمالي العملاء</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+                <div class="stat-value" id="repeatCustomers">0</div>
+                <div class="stat-label">عملاء متكررين</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-map-marked-alt"></i></div>
+                <div class="stat-value" id="topGovernorate">-</div>
+                <div class="stat-label">أكثر محافظة</div>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="dashboard-table-container animate-fade-in-up">
+            <div class="table-header">
+                <div class="table-title">
+                    <i class="fas fa-users"></i>
+                    قائمة العملاء
+                </div>
+            </div>
+
+            <div class="search-input-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchCustomers" placeholder="بحث في العملاء..." onkeyup="searchCustomers()">
+            </div>
+
+            <!-- Customers List -->
+            <div id="customersList">
+                <!-- Customers will be loaded here -->
+            </div>
+
+            <div class="no-results" id="noCustomersResults" style="display: none;">
+                <div class="no-results-icon">
+                    <i class="fas fa-user-slash"></i>
+                </div>
+                <h3>لا يوجد عملاء</h3>
+                <p class="text-muted">لم يتم العثور على عملاء مطابقين للبحث</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="config.js"></script>
+    <script type="module" src="firebase.js"></script>
+    <script src="script.js"></script>
+
+    <script type="module">
+        let allCustomers = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadCustomers();
+        });
+
+        async function loadCustomers() {
+            try {
+                const result = await firebaseDB.getAllOrders();
+
+                if (result.success) {
+                    // Group by phone number
+                    const customersMap = new Map();
+
+                    result.orders.forEach(order => {
+                        const phone = order.customerPhone;
+                        if (!phone) return;
+
+                        if (!customersMap.has(phone)) {
+                            customersMap.set(phone, {
+                                name: order.customerName,
+                                phone: phone,
+                                governorate: order.governorate,
+                                address: order.address,
+                                orders: [],
+                                totalSpent: 0
+                            });
+                        }
+
+                        const customer = customersMap.get(phone);
+                        customer.orders.push(order);
+                        customer.totalSpent += parseFloat(order.price) || 0;
+                    });
+
+                    allCustomers = Array.from(customersMap.values());
+
+                    // Update stats
+                    document.getElementById('totalCustomers').textContent = allCustomers.length;
+
+                    const repeatCustomers = allCustomers.filter(c => c.orders.length > 1).length;
+                    document.getElementById('repeatCustomers').textContent = repeatCustomers;
+
+                    // Find top governorate
+                    const govCounts = {};
+                    allCustomers.forEach(c => {
+                        govCounts[c.governorate] = (govCounts[c.governorate] || 0) + 1;
+                    });
+                    const topGov = Object.entries(govCounts).sort((a, b) => b[1] - a[1])[0];
+                    document.getElementById('topGovernorate').textContent = topGov ? topGov[0] : '-';
+
+                    renderCustomers(allCustomers);
+                }
+            } catch (err) {
+                console.error('Error loading customers:', err);
+            }
+        }
+
+        function renderCustomers(customers) {
+            const container = document.getElementById('customersList');
+            const noResults = document.getElementById('noCustomersResults');
+
+            if (customers.length === 0) {
+                container.innerHTML = '';
+                noResults.style.display = 'block';
+                return;
+            }
+
+            noResults.style.display = 'none';
+
+            container.innerHTML = customers.map(customer => `
+                <div class="customer-card animate-fade-in">
+                    <div class="customer-header">
+                        <div class="customer-name">
+                            <i class="fas fa-user-circle"></i>
+                            ${customer.name || 'عميل'}
+                        </div>
+                        <div class="customer-orders-count">
+                            <i class="fas fa-shopping-bag"></i>
+                            ${customer.orders.length} أوردر
+                        </div>
+                    </div>
+                    <div class="customer-info">
+                        <span><i class="fas fa-phone"></i> ${customer.phone}</span>
+                        <span class="customer-governorate"><i class="fas fa-map-marker-alt"></i> ${customer.governorate || '-'}</span>
+                        <span><i class="fas fa-money-bill-wave"></i> ${customer.totalSpent.toLocaleString('ar-EG')} ج</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function searchCustomers() {
+            const searchTerm = document.getElementById('searchCustomers').value.toLowerCase();
+
+            if (!searchTerm) {
+                renderCustomers(allCustomers);
+                return;
+            }
+
+            const filtered = allCustomers.filter(c => 
+                (c.name || '').toLowerCase().includes(searchTerm) ||
+                (c.phone || '').includes(searchTerm) ||
+                (c.governorate || '').toLowerCase().includes(searchTerm)
+            );
+
+            renderCustomers(filtered);
+        }
+
+        // Make functions global
+        window.searchCustomers = searchCustomers;
+    </script>
+
+</body>
+</html>

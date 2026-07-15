@@ -1,6 +1,6 @@
 // ========================================
 // NOVA OMS - Main JavaScript
-// Version: 2.0 (Firebase Edition)
+// Version: 2.1 (Updated with Order Details & Customers)
 // ========================================
 
 'use strict';
@@ -18,6 +18,11 @@ function navigateTo(page) {
     setTimeout(() => {
         window.location.href = page;
     }, 200);
+}
+
+// Navigate to order details
+function viewOrderDetails(orderId) {
+    window.location.href = `order-details.html?id=${orderId}`;
 }
 
 // ========================================
@@ -53,6 +58,12 @@ function initializePage() {
         case 'dashboard':
             initializeDashboardPage();
             break;
+        case 'order-details':
+            // Handled inline in order-details.html
+            break;
+        case 'customers':
+            // Handled inline in customers.html
+            break;
     }
 }
 
@@ -87,6 +98,11 @@ function populateSelect(elementId, options) {
     const select = document.getElementById(elementId);
     if (!select) return;
 
+    // Clear existing options except first
+    while (select.options.length > 1) {
+        select.remove(1);
+    }
+
     options.forEach(option => {
         const opt = document.createElement('option');
         opt.value = option;
@@ -101,7 +117,7 @@ function populateSelect(elementId, options) {
 function initializeNewOrderPage() {
     console.log('New Order page initialized');
 
-    // Populate selects
+    // Populate selects from CONFIG
     populateSelect('governorate', CONFIG.GOVERNORATES);
     populateSelect('shippingCompany', CONFIG.SHIPPING_COMPANIES);
     populateSelect('paymentMethod', CONFIG.PAYMENT_METHODS);
@@ -355,7 +371,7 @@ async function searchOrder() {
 }
 
 // ========================================
-// Display Order Details
+// Display Order Details (Update Page)
 // ========================================
 function displayOrderDetails(order) {
     console.log('displayOrderDetails received:', order);
@@ -565,7 +581,8 @@ function renderOrdersTable(orders) {
         filteredOrders = filteredOrders.filter(o => 
             (o.orderId || '').toLowerCase().includes(searchTerm) ||
             (o.customerName || '').toLowerCase().includes(searchTerm) ||
-            (o.product || '').toLowerCase().includes(searchTerm)
+            (o.product || '').toLowerCase().includes(searchTerm) ||
+            (o.customerPhone || '').includes(searchTerm)
         );
     }
 
@@ -587,7 +604,10 @@ function renderOrdersTable(orders) {
                 <td><strong>${order.orderId || '-'}</strong></td>
                 <td>${date}</td>
                 <td>${order.customerName || '-'}</td>
+                <td>${order.customerPhone || '-'}</td>
+                <td>${order.governorate || '-'}</td>
                 <td>${order.product || '-'}</td>
+                <td>${order.quantity || '1'}</td>
                 <td>${order.price || '0'} ج</td>
                 <td>
                     <div class="status-cell">
@@ -598,6 +618,12 @@ function renderOrdersTable(orders) {
                     </div>
                 </td>
                 <td>${order.shippingCompany || '-'}</td>
+                <td>
+                    <button class="view-details-btn" onclick="viewOrderDetails('${order.orderId}')">
+                        <i class="fas fa-eye"></i>
+                        عرض
+                    </button>
+                </td>
             </tr>
         `;
     }).join('');
@@ -623,6 +649,11 @@ function searchTable() {
     renderOrdersTable(allOrders);
 }
 
+// Make functions global for inline onclick
+window.viewOrderDetails = viewOrderDetails;
+window.filterOrders = filterOrders;
+window.searchTable = searchTable;
+
 // Console Info
-console.log('%c NOVA OMS v2.0 ', 'background: #C9A84C; color: #0D0208; font-size: 16px; font-weight: bold; padding: 5px 10px;');
+console.log('%c NOVA OMS v2.1 ', 'background: #C9A84C; color: #0D0208; font-size: 16px; font-weight: bold; padding: 5px 10px;');
 console.log('%c Powered by Firebase ', 'background: #4A0E2E; color: #F5F0E8; font-size: 12px; padding: 3px 8px;');
